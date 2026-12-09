@@ -480,6 +480,9 @@ def black_market(menu_win, info_win, map_win, stdscr, player_win):
 
 def save_poi(current_poi, data):
 	folder = "poi"
+	if not os.path.exists(folder):
+		print("Ты нахуй папку удалил")
+		os.mkdir(folder)
 	filename = os.path.join(folder, current_poi + ".json")
 	with open(filename, "w", encoding="utf-8") as file:
 		json.dump(data, file, ensure_ascii=False, indent=4)	
