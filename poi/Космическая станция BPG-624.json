@@ -1,0 +1,77 @@
+{
+    "name": "Космическая станция BPG-624",
+    "current_code": [
+        "Зеленый"
+    ],
+    "population": 10240,
+    "station_class": [
+        "Малая"
+    ],
+    "station_type": [
+        "Торговая"
+    ],
+    "trade_volume": [
+        "Обычный рынок"
+    ],
+    "docks": [
+        "Высокая нагрузка"
+    ],
+    "crime_level": null,
+    "corruption": null,
+    "condition": null,
+    "black_market_activity": [
+        "Черная станция"
+    ],
+    "departments": [
+        "Верфь",
+        "Мостик",
+        "Бриг СБ",
+        "Медотсек",
+        "Инженерный отдел",
+        "Бар",
+        "Технические тоннели",
+        "Торговый терминал"
+    ],
+    "special": [],
+    "economy": {
+        "Пища": {
+            "price": 12,
+            "base_price": 12,
+            "demand": 0.72,
+            "life": 12,
+            "amount": 90,
+            "max_amount": 400
+        },
+        "Вода": {
+            "price": 8,
+            "base_price": 8,
+            "demand": 0.78,
+            "life": 20,
+            "amount": 110,
+            "max_amount": 500
+        },
+        "Медикаменты": {
+            "price": 60,
+            "base_price": 60,
+            "demand": 0.48,
+            "life": 80,
+            "amount": 30,
+            "max_amount": 180
+        },
+        "Кобальтовая руда": {
+            "price": 68,
+            "base_price": 68,
+            "demand": 0.46,
+            "life": 9999,
+            "amount": 40,
+            "max_amount": 110
+        }
+    },
+    "economy_life": {
+        "Пища": 12,
+        "Вода": 20,
+        "Медикаменты": 80,
+        "Кобальтовая руда": 9999
+    },
+    "economy_shipments": []
+}

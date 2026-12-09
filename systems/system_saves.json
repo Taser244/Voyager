@@ -1,0 +1,740 @@
+{
+    "Mahasim": {
+        "СИСТЕМА": "Mahasim",
+        "ЗВЕЗДА": "Пульсар",
+        "НАСЕЛЕНИЕ": 52737,
+        "КОНТРОЛЬ": "Совет Секторов",
+        "ТРАНСЛЯЦИЯ": null,
+        "ОБЪЕКТЫ": [
+            "Космическая станция XLN-965",
+            "Военная база YFA-812",
+            "Космическая станция UPJ-771"
+        ],
+        "active_shuttles": {
+            "0": {
+                "type": "Observer-D",
+                "transport": {
+                    "storage_size": 25,
+                    "storage": {},
+                    "weapons": [
+                        "50cal_machinegun"
+                    ],
+                    "engines": 1,
+                    "speed": 2,
+                    "ship_size": 10,
+                    "specialty": "science",
+                    "extra_crew": 2,
+                    "hull_durability": 25,
+                    "shield_durability": 10,
+                    "equipment_slots": 4,
+                    "fuel_cap": 50,
+                    "fuel_consumption": 8,
+                    "price": "80000",
+                    "desc": "Небольшая полевая исследовательская станция. Несет базовый минимум для изучения.",
+                    "desc_extended": "Самая малая исследовательская станция серии Observer, оборудованная пулеметом и минимальным набором инструментов для сбора данных и изучения космоса. Не самая надежная в своем классе, прочем как и вся серия Observer.",
+                    "cargo": "Научное оборудование"
+                },
+                "registration": "NU-4335",
+                "full_name": "Observer-D NU-4335",
+                "captain": {
+                    "race": "Человек",
+                    "gender": "male",
+                    "name": "Радж Алиев",
+                    "height": 177,
+                    "age": 72,
+                    "personality": "коварный",
+                    "job": "Политик"
+                },
+                "people_on_board": 1,
+                "crew": {
+                    "0": {
+                        "race": "Человек",
+                        "gender": "male",
+                        "name": "Радж Алиев",
+                        "height": 177,
+                        "age": 72,
+                        "personality": "коварный",
+                        "job": "Политик"
+                    }
+                },
+                "start": "Военная база YFA-812",
+                "destination": "Космическая станция XLN-965",
+                "destination_covered": 0.11
+            },
+            "1": {
+                "type": "Gryphon L-C",
+                "transport": {
+                    "storage_size": 20,
+                    "storage": {},
+                    "weapons": [
+                        "small_laser"
+                    ],
+                    "engines": 2,
+                    "speed": 4,
+                    "ship_size": 8,
+                    "specialty": "all_purpose",
+                    "extra_crew": 1,
+                    "hull_durability": 30,
+                    "shield_durability": 15,
+                    "equipment_slots": 2,
+                    "fuel_cap": 50,
+                    "fuel_consumption": 10,
+                    "price": "75000",
+                    "desc": "Небольшой гражданский шаттл. Быстрый, с небольшим складом и одной лазерной пушкой.",
+                    "desc_extended": "Гражданская модификация военного ударного шаттла Gryphon Light, оружейные системы заменены небольшим складом и личной каютой, оставив лишь одну легкую лазерную пушку. Пользуется большим спросом среди начинающих пилотов за низкую цену и комфортный интерьер.",
+                    "cargo": "Вода"
+                },
+                "registration": "KO-0395",
+                "full_name": "Gryphon L-C KO-0395",
+                "captain": {
+                    "race": "Человек",
+                    "gender": "male",
+                    "name": "Карлос Родригес",
+                    "height": 155,
+                    "age": 67,
+                    "personality": "замкнутый",
+                    "job": "Строитель"
+                },
+                "people_on_board": 1,
+                "crew": {
+                    "0": {
+                        "race": "Человек",
+                        "gender": "male",
+                        "name": "Карлос Родригес",
+                        "height": 155,
+                        "age": 67,
+                        "personality": "замкнутый",
+                        "job": "Строитель"
+                    }
+                },
+                "start": "Космическая станция UPJ-771",
+                "destination": "Военная база YFA-812",
+                "destination_covered": 0.95
+            },
+            "2": {
+                "type": "Eagle-AG",
+                "transport": {
+                    "storage_size": 10,
+                    "storage": {},
+                    "weapons": [
+                        "30mm_autocannon",
+                        "30mm_autocannon"
+                    ],
+                    "engines": 2,
+                    "speed": 5,
+                    "ship_size": 6,
+                    "specialty": "assault",
+                    "extra_crew": 0,
+                    "hull_durability": 15,
+                    "shield_durability": 40,
+                    "equipment_slots": 1,
+                    "fuel_cap": 40,
+                    "fuel_consumption": 5,
+                    "price": "85000",
+                    "desc": "Устаревший штурмовик. Высокая боевая мощь и прочные щиты взамен всему остальному.",
+                    "desc_extended": "Списанный штурмовой разведчик, созданный для охраны флангов и разведки в авангарде. Активно использовался в период 'Диких рукавов' и корпоративных войн несколько десятилетий назад.",
+                    "cargo": "Пища"
+                },
+                "registration": "BI-3485",
+                "full_name": "Eagle-AG BI-3485",
+                "captain": {
+                    "race": "Дворф",
+                    "gender": "female",
+                    "name": "Дис Кровавобородый",
+                    "height": 140,
+                    "age": 110,
+                    "personality": "эгоистичный",
+                    "job": "Боец"
+                },
+                "people_on_board": 1,
+                "crew": {
+                    "0": {
+                        "race": "Дворф",
+                        "gender": "female",
+                        "name": "Дис Кровавобородый",
+                        "height": 140,
+                        "age": 110,
+                        "personality": "эгоистичный",
+                        "job": "Боец"
+                    }
+                },
+                "start": "Военная база YFA-812",
+                "destination": "Космическая станция XLN-965",
+                "destination_covered": 0.05
+            },
+            "3": {
+                "type": "Mule-D30",
+                "transport": {
+                    "storage_size": 60,
+                    "storage": {},
+                    "weapons": [
+                        "none"
+                    ],
+                    "engines": 1,
+                    "speed": 2,
+                    "ship_size": 14,
+                    "specialty": "cargo",
+                    "extra_crew": 4,
+                    "hull_durability": 50,
+                    "shield_durability": 0,
+                    "equipment_slots": 3,
+                    "fuel_cap": 100,
+                    "fuel_consumption": 12,
+                    "price": "60000",
+                    "desc": "Рабочий грузовой шаттл. Без вооружения, но с крупных хранилищем и койками экипажа.",
+                    "desc_extended": "Стандартный грузовой шаттл большинства небольших компаний. Все свободное место пожертвовано ради складов, включая вооружение и удобные каюты. Способен нести небольшой экипаж.",
+                    "cargo": "Медикаменты"
+                },
+                "registration": "FH-3770",
+                "full_name": "Mule-D30 FH-3770",
+                "captain": {
+                    "race": "Слаймолюд",
+                    "gender": "male",
+                    "name": "Лу Пульский",
+                    "height": 166,
+                    "age": 20,
+                    "personality": "весёлый",
+                    "job": "Телохранитель"
+                },
+                "people_on_board": 3,
+                "crew": {
+                    "0": {
+                        "race": "Слаймолюд",
+                        "gender": "male",
+                        "name": "Лу Пульский",
+                        "height": 166,
+                        "age": 20,
+                        "personality": "весёлый",
+                        "job": "Телохранитель"
+                    },
+                    "1": {
+                        "race": "Слаймолюд",
+                        "gender": "female",
+                        "name": "Хлюп Бульк",
+                        "height": 146,
+                        "age": 39,
+                        "personality": "честный",
+                        "job": "Боец"
+                    },
+                    "2": {
+                        "race": "Слаймолюд",
+                        "gender": "male",
+                        "name": "Плюм Пульский",
+                        "height": 159,
+                        "age": 89,
+                        "personality": "смелый",
+                        "job": "Капитан в отставке"
+                    }
+                },
+                "start": "Космическая станция UPJ-771",
+                "destination": "Космическая станция XLN-965",
+                "destination_covered": 0.19
+            },
+            "4": {
+                "type": "Gryphon L-C",
+                "transport": {
+                    "storage_size": 20,
+                    "storage": {},
+                    "weapons": [
+                        "small_laser"
+                    ],
+                    "engines": 2,
+                    "speed": 4,
+                    "ship_size": 8,
+                    "specialty": "all_purpose",
+                    "extra_crew": 1,
+                    "hull_durability": 30,
+                    "shield_durability": 15,
+                    "equipment_slots": 2,
+                    "fuel_cap": 50,
+                    "fuel_consumption": 10,
+                    "price": "75000",
+                    "desc": "Небольшой гражданский шаттл. Быстрый, с небольшим складом и одной лазерной пушкой.",
+                    "desc_extended": "Гражданская модификация военного ударного шаттла Gryphon Light, оружейные системы заменены небольшим складом и личной каютой, оставив лишь одну легкую лазерную пушку. Пользуется большим спросом среди начинающих пилотов за низкую цену и комфортный интерьер.",
+                    "cargo": "Вода"
+                },
+                "registration": "YP-1036",
+                "full_name": "Gryphon L-C YP-1036",
+                "captain": {
+                    "race": "Человек",
+                    "gender": "female",
+                    "name": "Сара Михайлова",
+                    "height": 158,
+                    "age": 75,
+                    "personality": "мрачный",
+                    "job": "Ученый"
+                },
+                "people_on_board": 2,
+                "crew": {
+                    "0": {
+                        "race": "Человек",
+                        "gender": "female",
+                        "name": "Сара Михайлова",
+                        "height": 158,
+                        "age": 75,
+                        "personality": "мрачный",
+                        "job": "Ученый"
+                    },
+                    "1": {
+                        "race": "Слаймолюд",
+                        "gender": "female",
+                        "name": "Буль Ливская",
+                        "height": 146,
+                        "age": 31,
+                        "personality": "мрачный",
+                        "job": "Телохранитель"
+                    }
+                },
+                "start": "Военная база YFA-812",
+                "destination": "Космическая станция XLN-965",
+                "destination_covered": 0.31
+            },
+            "5": {
+                "type": "Observer-D",
+                "transport": {
+                    "storage_size": 25,
+                    "storage": {},
+                    "weapons": [
+                        "50cal_machinegun"
+                    ],
+                    "engines": 1,
+                    "speed": 2,
+                    "ship_size": 10,
+                    "specialty": "science",
+                    "extra_crew": 2,
+                    "hull_durability": 25,
+                    "shield_durability": 10,
+                    "equipment_slots": 4,
+                    "fuel_cap": 50,
+                    "fuel_consumption": 8,
+                    "price": "80000",
+                    "desc": "Небольшая полевая исследовательская станция. Несет базовый минимум для изучения.",
+                    "desc_extended": "Самая малая исследовательская станция серии Observer, оборудованная пулеметом и минимальным набором инструментов для сбора данных и изучения космоса. Не самая надежная в своем классе, прочем как и вся серия Observer.",
+                    "cargo": "Научное оборудование"
+                },
+                "registration": "KE-7624",
+                "full_name": "Observer-D KE-7624",
+                "captain": {
+                    "race": "Слаймолюд",
+                    "gender": "male",
+                    "name": "Лу Пульский",
+                    "height": 158,
+                    "age": 92,
+                    "personality": "замкнутый",
+                    "job": "Политик"
+                },
+                "people_on_board": 1,
+                "crew": {
+                    "0": {
+                        "race": "Слаймолюд",
+                        "gender": "male",
+                        "name": "Лу Пульский",
+                        "height": 158,
+                        "age": 92,
+                        "personality": "замкнутый",
+                        "job": "Политик"
+                    }
+                },
+                "start": "Военная база YFA-812",
+                "destination": "Военная база YFA-812",
+                "destination_covered": 0.78
+            }
+        },
+        "Экономическое состояние": 2,
+        "Экономическая тенденция": 5,
+        "Безопасность": 5,
+        "Честность власти": 1,
+        "Военная сила": 4,
+        "Противодействие ОПГ": 3
+    },
+    "Baten Kaitos": {
+        "СИСТЕМА": "Baten Kaitos",
+        "ЗВЕЗДА": "Переменная звезда",
+        "НАСЕЛЕНИЕ": 60273,
+        "КОНТРОЛЬ": "Объединенное Королевство",
+        "ТРАНСЛЯЦИЯ": null,
+        "ОБЪЕКТЫ": [
+            "Лунная база BPN-125",
+            "Космический паб JXL-277",
+            "Космическая станция IPI-585",
+            "Обсерватория WDK-701",
+            "Космоврата FWP-987",
+            "Маяк связи HZY-166",
+            "Шахтерский аванпост ZIP-635",
+            "Космическая станция ALZ-306"
+        ],
+        "active_shuttles": {
+            "0": {
+                "type": "Observer-D",
+                "transport": {
+                    "storage_size": 25,
+                    "storage": {},
+                    "weapons": [
+                        "50cal_machinegun"
+                    ],
+                    "engines": 1,
+                    "speed": 2,
+                    "ship_size": 10,
+                    "specialty": "science",
+                    "extra_crew": 2,
+                    "hull_durability": 25,
+                    "shield_durability": 10,
+                    "equipment_slots": 4,
+                    "fuel_cap": 50,
+                    "fuel_consumption": 8,
+                    "price": "80000",
+                    "desc": "Небольшая полевая исследовательская станция. Несет базовый минимум для изучения.",
+                    "desc_extended": "Самая малая исследовательская станция серии Observer, оборудованная пулеметом и минимальным набором инструментов для сбора данных и изучения космоса. Не самая надежная в своем классе, прочем как и вся серия Observer.",
+                    "cargo": "Научное оборудование"
+                },
+                "registration": "BC-6330",
+                "full_name": "Observer-D BC-6330",
+                "captain": {
+                    "race": "Слаймолюд",
+                    "gender": "male",
+                    "name": "Бу Бульк",
+                    "height": 152,
+                    "age": 55,
+                    "personality": "трусливый",
+                    "job": "Политик"
+                },
+                "people_on_board": 3,
+                "crew": {
+                    "0": {
+                        "race": "Слаймолюд",
+                        "gender": "male",
+                        "name": "Бу Бульк",
+                        "height": 152,
+                        "age": 55,
+                        "personality": "трусливый",
+                        "job": "Политик"
+                    },
+                    "1": {
+                        "race": "Слаймолюд",
+                        "gender": "male",
+                        "name": "Буль Хлюп",
+                        "height": 168,
+                        "age": 90,
+                        "personality": "коварный",
+                        "job": "Врач"
+                    },
+                    "2": {
+                        "race": "Дворф",
+                        "gender": "male",
+                        "name": "Горим Черный Камень",
+                        "height": 125,
+                        "age": 193,
+                        "personality": "честный",
+                        "job": "Механик"
+                    }
+                },
+                "start": "Шахтерский аванпост ZIP-635",
+                "destination": "Космический паб JXL-277",
+                "destination_covered": 0.96
+            },
+            "1": {
+                "type": "Observer-D",
+                "transport": {
+                    "storage_size": 25,
+                    "storage": {},
+                    "weapons": [
+                        "50cal_machinegun"
+                    ],
+                    "engines": 1,
+                    "speed": 2,
+                    "ship_size": 10,
+                    "specialty": "science",
+                    "extra_crew": 2,
+                    "hull_durability": 25,
+                    "shield_durability": 10,
+                    "equipment_slots": 4,
+                    "fuel_cap": 50,
+                    "fuel_consumption": 8,
+                    "price": "80000",
+                    "desc": "Небольшая полевая исследовательская станция. Несет базовый минимум для изучения.",
+                    "desc_extended": "Самая малая исследовательская станция серии Observer, оборудованная пулеметом и минимальным набором инструментов для сбора данных и изучения космоса. Не самая надежная в своем классе, прочем как и вся серия Observer.",
+                    "cargo": "Научное оборудование"
+                },
+                "registration": "FI-9371",
+                "full_name": "Observer-D FI-9371",
+                "captain": {
+                    "race": "Дворф",
+                    "gender": "female",
+                    "name": "Мод Кровавобородый",
+                    "height": 128,
+                    "age": 260,
+                    "personality": "коварный",
+                    "job": "Разведчик"
+                },
+                "people_on_board": 1,
+                "crew": {
+                    "0": {
+                        "race": "Дворф",
+                        "gender": "female",
+                        "name": "Мод Кровавобородый",
+                        "height": 128,
+                        "age": 260,
+                        "personality": "коварный",
+                        "job": "Разведчик"
+                    }
+                },
+                "start": "Космический паб JXL-277",
+                "destination": "Шахтерский аванпост ZIP-635",
+                "destination_covered": 0.86
+            },
+            "2": {
+                "type": "Eagle-AG",
+                "transport": {
+                    "storage_size": 10,
+                    "storage": {},
+                    "weapons": [
+                        "30mm_autocannon",
+                        "30mm_autocannon"
+                    ],
+                    "engines": 2,
+                    "speed": 5,
+                    "ship_size": 6,
+                    "specialty": "assault",
+                    "extra_crew": 0,
+                    "hull_durability": 15,
+                    "shield_durability": 40,
+                    "equipment_slots": 1,
+                    "fuel_cap": 40,
+                    "fuel_consumption": 5,
+                    "price": "85000",
+                    "desc": "Устаревший штурмовик. Высокая боевая мощь и прочные щиты взамен всему остальному.",
+                    "desc_extended": "Списанный штурмовой разведчик, созданный для охраны флангов и разведки в авангарде. Активно использовался в период 'Диких рукавов' и корпоративных войн несколько десятилетий назад.",
+                    "cargo": "Пища"
+                },
+                "registration": "NG-9530",
+                "full_name": "Eagle-AG NG-9530",
+                "captain": {
+                    "race": "Дворф",
+                    "gender": "male",
+                    "name": "Таклинн Стальная Гора",
+                    "height": 130,
+                    "age": 118,
+                    "personality": "амбициозный",
+                    "job": "Политик"
+                },
+                "people_on_board": 1,
+                "crew": {
+                    "0": {
+                        "race": "Дворф",
+                        "gender": "male",
+                        "name": "Таклинн Стальная Гора",
+                        "height": 130,
+                        "age": 118,
+                        "personality": "амбициозный",
+                        "job": "Политик"
+                    }
+                },
+                "start": "Шахтерский аванпост ZIP-635",
+                "destination": "Космический паб JXL-277",
+                "destination_covered": 0.52
+            },
+            "3": {
+                "type": "Mule-D30",
+                "transport": {
+                    "storage_size": 60,
+                    "storage": {},
+                    "weapons": [
+                        "none"
+                    ],
+                    "engines": 1,
+                    "speed": 2,
+                    "ship_size": 14,
+                    "specialty": "cargo",
+                    "extra_crew": 4,
+                    "hull_durability": 50,
+                    "shield_durability": 0,
+                    "equipment_slots": 3,
+                    "fuel_cap": 100,
+                    "fuel_consumption": 12,
+                    "price": "60000",
+                    "desc": "Рабочий грузовой шаттл. Без вооружения, но с крупных хранилищем и койками экипажа.",
+                    "desc_extended": "Стандартный грузовой шаттл большинства небольших компаний. Все свободное место пожертвовано ради складов, включая вооружение и удобные каюты. Способен нести небольшой экипаж.",
+                    "cargo": "Медикаменты"
+                },
+                "registration": "HF-7030",
+                "full_name": "Mule-D30 HF-7030",
+                "captain": {
+                    "race": "Человек",
+                    "gender": "female",
+                    "name": "Мария Кумар",
+                    "height": 163,
+                    "age": 37,
+                    "personality": "амбициозный",
+                    "job": "Механик"
+                },
+                "people_on_board": 4,
+                "crew": {
+                    "0": {
+                        "race": "Человек",
+                        "gender": "female",
+                        "name": "Мария Кумар",
+                        "height": 163,
+                        "age": 37,
+                        "personality": "амбициозный",
+                        "job": "Механик"
+                    },
+                    "1": {
+                        "race": "Дворф",
+                        "gender": "male",
+                        "name": "Снорри Черный Камень",
+                        "height": 117,
+                        "age": 263,
+                        "personality": "уверенный",
+                        "job": "Артиллерист"
+                    },
+                    "2": {
+                        "race": "Слаймолюд",
+                        "gender": "male",
+                        "name": "Хлюп Слимов",
+                        "height": 168,
+                        "age": 33,
+                        "personality": "честный",
+                        "job": "Боец"
+                    },
+                    "3": {
+                        "race": "Слаймолюд",
+                        "gender": "female",
+                        "name": "Гу Пульская",
+                        "height": 156,
+                        "age": 40,
+                        "personality": "агрессивный",
+                        "job": "Капитан в отставке"
+                    }
+                },
+                "start": "Шахтерский аванпост ZIP-635",
+                "destination": "Космоврата FWP-987",
+                "destination_covered": 0.04
+            },
+            "4": {
+                "type": "Eagle-AG",
+                "transport": {
+                    "storage_size": 10,
+                    "storage": {},
+                    "weapons": [
+                        "30mm_autocannon",
+                        "30mm_autocannon"
+                    ],
+                    "engines": 2,
+                    "speed": 5,
+                    "ship_size": 6,
+                    "specialty": "assault",
+                    "extra_crew": 0,
+                    "hull_durability": 15,
+                    "shield_durability": 40,
+                    "equipment_slots": 1,
+                    "fuel_cap": 40,
+                    "fuel_consumption": 5,
+                    "price": "85000",
+                    "desc": "Устаревший штурмовик. Высокая боевая мощь и прочные щиты взамен всему остальному.",
+                    "desc_extended": "Списанный штурмовой разведчик, созданный для охраны флангов и разведки в авангарде. Активно использовался в период 'Диких рукавов' и корпоративных войн несколько десятилетий назад.",
+                    "cargo": "Пища"
+                },
+                "registration": "QV-4169",
+                "full_name": "Eagle-AG QV-4169",
+                "captain": {
+                    "race": "Человек",
+                    "gender": "male",
+                    "name": "Лиам Ахмедов",
+                    "height": 179,
+                    "age": 19,
+                    "personality": "дружелюбный",
+                    "job": "Торговец"
+                },
+                "people_on_board": 1,
+                "crew": {
+                    "0": {
+                        "race": "Человек",
+                        "gender": "male",
+                        "name": "Лиам Ахмедов",
+                        "height": 179,
+                        "age": 19,
+                        "personality": "дружелюбный",
+                        "job": "Торговец"
+                    }
+                },
+                "start": "Космическая станция IPI-585",
+                "destination": "Космическая станция IPI-585",
+                "destination_covered": 0.62
+            },
+            "5": {
+                "type": "Observer-D",
+                "transport": {
+                    "storage_size": 25,
+                    "storage": {},
+                    "weapons": [
+                        "50cal_machinegun"
+                    ],
+                    "engines": 1,
+                    "speed": 2,
+                    "ship_size": 10,
+                    "specialty": "science",
+                    "extra_crew": 2,
+                    "hull_durability": 25,
+                    "shield_durability": 10,
+                    "equipment_slots": 4,
+                    "fuel_cap": 50,
+                    "fuel_consumption": 8,
+                    "price": "80000",
+                    "desc": "Небольшая полевая исследовательская станция. Несет базовый минимум для изучения.",
+                    "desc_extended": "Самая малая исследовательская станция серии Observer, оборудованная пулеметом и минимальным набором инструментов для сбора данных и изучения космоса. Не самая надежная в своем классе, прочем как и вся серия Observer.",
+                    "cargo": "Научное оборудование"
+                },
+                "registration": "DR-9137",
+                "full_name": "Observer-D DR-9137",
+                "captain": {
+                    "race": "Человек",
+                    "gender": "male",
+                    "name": "Юсуф Мухаммедов",
+                    "height": 189,
+                    "age": 54,
+                    "personality": "рациональный",
+                    "job": "Боец"
+                },
+                "people_on_board": 3,
+                "crew": {
+                    "0": {
+                        "race": "Человек",
+                        "gender": "male",
+                        "name": "Юсуф Мухаммедов",
+                        "height": 189,
+                        "age": 54,
+                        "personality": "рациональный",
+                        "job": "Боец"
+                    },
+                    "1": {
+                        "race": "Дворф",
+                        "gender": "male",
+                        "name": "Альрик Мудрый Ус",
+                        "height": 117,
+                        "age": 53,
+                        "personality": "трусливый",
+                        "job": "Ученый"
+                    },
+                    "2": {
+                        "race": "Слаймолюд",
+                        "gender": "female",
+                        "name": "Гу Ливская",
+                        "height": 141,
+                        "age": 74,
+                        "personality": "мрачный",
+                        "job": "Пилот"
+                    }
+                },
+                "start": "Шахтерский аванпост ZIP-635",
+                "destination": "Космоврата FWP-987",
+                "destination_covered": 0.56
+            }
+        },
+        "Экономическое состояние": 5,
+        "Экономическая тенденция": 4,
+        "Безопасность": 2,
+        "Честность власти": 5,
+        "Военная сила": 2,
+        "Противодействие ОПГ": 3
+    }
+}

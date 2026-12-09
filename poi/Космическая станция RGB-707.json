@@ -1,0 +1,100 @@
+{
+    "name": "Космическая станция RGB-707",
+    "current_code": [
+        "Зеленый"
+    ],
+    "population": 132946,
+    "station_class": [
+        "Крупная"
+    ],
+    "station_type": [
+        "Торговая"
+    ],
+    "trade_volume": [
+        "Нишевый рынок"
+    ],
+    "docks": [
+        "Высокая нагрузка"
+    ],
+    "crime_level": null,
+    "corruption": null,
+    "condition": null,
+    "black_market_activity": [
+        "Открытая торговля"
+    ],
+    "departments": [
+        "Верфь",
+        "Мостик",
+        "Бриг СБ",
+        "Медотсек",
+        "Инженерный отдел",
+        "Бар",
+        "Технические тоннели",
+        "Торговый терминал",
+        "Храм",
+        "Научный отдел",
+        "Биржа",
+        "Жилой отсек",
+        "Юридический отдел"
+    ],
+    "special": [],
+    "economy": {
+        "Пища": {
+            "price": 18,
+            "base_price": 12,
+            "demand": 0.72,
+            "life": 12,
+            "amount": 86,
+            "max_amount": 400
+        },
+        "Вода": {
+            "price": 13,
+            "base_price": 8,
+            "demand": 0.78,
+            "life": 20,
+            "amount": 107,
+            "max_amount": 500
+        },
+        "Медикаменты": {
+            "price": 79,
+            "base_price": 60,
+            "demand": 0.48,
+            "life": 80,
+            "amount": 28,
+            "max_amount": 180
+        },
+        "Никелевая руда": {
+            "price": 50,
+            "base_price": 42,
+            "demand": 0.56,
+            "life": 9999,
+            "amount": 63,
+            "max_amount": 170
+        },
+        "Титановая руда": {
+            "price": 91,
+            "base_price": 82,
+            "demand": 0.45,
+            "life": 9999,
+            "amount": 33,
+            "max_amount": 100
+        },
+        "Оловянная руда": {
+            "price": 52,
+            "base_price": 52,
+            "demand": 0.39,
+            "life": 9999,
+            "amount": 43,
+            "max_amount": 120
+        }
+    },
+    "economy_life": {
+        "Пища": 12,
+        "Вода": 20,
+        "Медикаменты": 80,
+        "Никелевая руда": 9999,
+        "Титановая руда": 9999,
+        "Оловянная руда": 9999
+    },
+    "economy_shipments": []
+}
