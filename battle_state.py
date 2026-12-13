@@ -79,6 +79,25 @@ def add_log(message):
         logs.pop(0)
 
 
+def is_alive(entity_name):
+    """Жива ли сущность. Отсутствующая сущность считается мёртвой."""
+    if entity_name not in entities:
+        return False
+    return entities[entity_name]["body"]["status"] == "alive"
+
+
+def is_game_over():
+    """Правда, если игрок мёртв/без сознания или все враги повержены."""
+    # Поражение: игрок не активен.
+    if not is_alive(player["name"]):
+        return True
+    # Победа: нет активных врагов.
+    return not any(
+        name != player["name"] and is_alive(name)
+        for name in entities
+    )
+
+
 def create_menu(menu_win, title, options, draw_callback=None):
     selected = 0
 
@@ -142,6 +161,11 @@ def distance_player(enemy):
 def enemy_turn(enemy):
     enemy = entities[enemy]
     # мёртвые враги не ходят
+    if not is_alive(enemy["name"]):
+        return
+    # мёртвый/без сознания игрок не может быть целью
+    if not is_alive(player["name"]):
+        return
     
     player_limbs = []
     player_sub_limbs = []
@@ -200,6 +224,12 @@ def update_enemies():
             add_log(f"{entities[i]['name']}, потерял сознание.")
         else:
             add_log(f"{entities[i]['name']} убит.")
+
+    # Игрок тоже проходит обработку: его нельзя удалять из сущностей,
+    # иначе последующие обращения к entities[player["name"]] упадут.
+    if player["name"] in entities:
+        alive[player["name"]] = entities[player["name"]]
+
     entities = alive
 
 
@@ -260,6 +290,12 @@ def normal_burst(target, target_list, shooter=player["name"]):
     recoil = -5
 
     for _ in range(weapon["tags"]["burst_fire"]):
+        if weapon["ammo_cap"] <= 0:
+            add_log("Нет патронов!")
+            break
+        if not is_alive(target):
+            break
+
         shoot(target, target_list, shooter, additional_accuracy=recoil)
 
         recoil -= weapon["recoil"]
@@ -267,6 +303,10 @@ def normal_burst(target, target_list, shooter=player["name"]):
 
 def precision_shot(target, target_list, shooter=player["name"]):
     weapon = entities[shooter]["weapon"]
+
+    if weapon["ammo_cap"] <= 0:
+        add_log("Нет патронов!")
+        return
 
     result = shoot(target, target_list, shooter,additional_accuracy=40)
     if result["hit"]:
@@ -291,6 +331,12 @@ def full_auto(target, target_list, shooter=player["name"]):
     dmg_counter = 0
 
     for _ in range(shots):
+        if weapon["ammo_cap"] <= 0:
+            add_log("Нет патронов!")
+            break
+        if not is_alive(target):
+            break
+
         result = shoot(target, target_list, shooter, additional_accuracy=recoil)
 
         recoil -= weapon["recoil"]
@@ -322,6 +368,12 @@ def shotgun_single_shot(target, target_list, shooter=player["name"]):
     dmg_counter = 0
 
     for _ in range(weapon["pellet_amount"]):
+        if weapon["ammo_cap"] <= 0:
+            add_log("Нет патронов!")
+            break
+        if not is_alive(target):
+            break
+
         result = shoot(target, target_list, shooter)
         if result["hit"]:
             hit_counter += 1
@@ -515,6 +567,8 @@ def main(stdscr):
 def render_state(stdscr):
     render()
     update_enemies()
+    if is_game_over():
+        return game_over_state
     return action_state
 
 # костыль для обновления экрана без измененний, мне лень переписывать render_state пусть просто будет доп вызов функции чистого рендера
@@ -713,8 +767,13 @@ def get_attacks(shooter=player["name"]):
 
 # выбор цели для атаки
 def target_state(stdscr):
-    options = [entity for entity in entities if entity != player["name"]]
+    options = [entity for entity in entities if entity != player["name"] and is_alive(entity)]
     options.append("Назад...")
+
+    if not options or options == ["Назад..."]:
+        add_log("Нет доступных целей для атаки")
+        return action_state
+
     target = create_menu(battle_ui["control_screen"], "Выбор цели", options)
 
     if target == "Назад...":
@@ -794,6 +853,9 @@ def enemy_turn_state(stdscr):
     for enemy in entities:
         if enemy != player["name"]:
             enemy_turn(enemy)
+    update_enemies()
+    if is_game_over():
+        return game_over_state
     return render_state
 
 def next_turn(stdscr):
@@ -804,11 +866,32 @@ def next_turn(stdscr):
 
     return enemy_turn_state
 
+def game_over_state(stdscr):
+    render()
+
+    if not is_alive(player["name"]):
+        title = "ПОРАЖЕНИЕ"
+        message = "Игрок мёртв или без сознания."
+    else:
+        title = "ПОБЕДА"
+        message = "Все враги повержены."
+
+    control_screen = battle_ui["control_screen"]
+    control_screen.clear()
+    control_screen.addstr(0, 2, title)
+    control_screen.addstr(2, 2, message)
+    control_screen.addstr(4, 2, "Нажмите любую клавишу...")
+    control_screen.refresh()
+    control_screen.getch()
+
+    # Завершаем цикл состояний, возвращая None.
+    return None
+
 def battle_state(stdscr):
     global battle_data
     #Диспетчер состояний.
     state = main(stdscr)
-    while True:
+    while state is not None:
         state = state(stdscr)
 
 
