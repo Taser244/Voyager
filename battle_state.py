@@ -60,16 +60,50 @@ accuracy_dict = {
     "big": 80
 }
 
-# расчет точности, я дебил поэтому надо будет отдельно проверить формулы
-def calculate_accuracy(target, body_part, additional_accuracy=0):
+# Насколько сильно падает точность за "одну сверх-эффективную дальность" (в %).
+# При distance == 2 * effective_range штраф равен DISTANCE_FALLOFF процентов.
+DISTANCE_FALLOFF = 60
+
+
+def distance_between(a_name, b_name):
+    """Евклидово расстояние между двумя сущностями в клетках."""
+    a = entities[a_name]
+    b = entities[b_name]
+    # У всех сущностей координаты хранятся единообразно в x (строка) / y (колонка),
+    # для врагов это pos_x / pos_y — нормализуем в (x, y).
+    ax = a.get("x", a.get("pos_x"))
+    ay = a.get("y", a.get("pos_y"))
+    bx = b.get("x", b.get("pos_x"))
+    by = b.get("y", b.get("pos_y"))
+    return math.dist((ax, ay), (bx, by))
+
+
+# расчет точности. Базовый шанс зависит от размера зоны, далее — бонус/штраф прицеливания и штраф за дистанцию.
+def calculate_hit_chance(target, body_part, shooter, additional_accuracy=0):
     body = entities[target]["body"]
     size = body[body_part[0]][body_part[1]].get("size", body[body_part[0]].get("size"))
-    chance = random.randint(1, 100) - additional_accuracy
-    print(chance)
-    if chance <= accuracy_dict[size]:
-        return True
+
+    base = accuracy_dict[size]
+
+    weapon = entities[shooter]["weapon"]
+    distance_cells = distance_between(shooter, target)
+    distance_meters = distance_cells * distance_normalize
+    effective_range = weapon.get("effective_range", 100)
+
+    # Штраф появляется только за пределами эффективной дальности.
+    if distance_meters > effective_range:
+        overshoot = distance_meters - effective_range
+        distance_penalty = (overshoot / effective_range) * DISTANCE_FALLOFF
     else:
-        return False
+        distance_penalty = 0
+
+    chance = base + additional_accuracy - distance_penalty
+    return max(5, min(95, chance))
+
+
+def calculate_accuracy(target, body_part, shooter, additional_accuracy=0):
+    chance = calculate_hit_chance(target, body_part, shooter, additional_accuracy)
+    return random.randint(1, 100) <= chance
 
 
 def add_log(message):
@@ -98,12 +132,96 @@ def is_game_over():
     )
 
 
+def build_field():
+    """
+    Чистое (без curses) представление поля боя.
+
+    Возвращает сетку высотой x шириной из battle_ui, где:
+      - ' ' — пустая клетка
+      - 'L' — препятствие (стена)
+      - 'P' / 'E' — позиции игрока и врагов.
+
+    Координаты хранятся строкой x колонка: field[row][col].
+    Для сущностей используются их поля x (строка) и y (колонка),
+    аналогично тому, как это делает generate_map().
+    """
+    height, width = battle_ui["height"], battle_ui["width"]
+
+    field = [[' ' for _ in range(width)] for _ in range(height)]
+
+    # Препятствия ('L') — map_data записывается как [y=строка, x=колонка].
+    for coord in map_data:
+        row, col = coord[0], coord[1]
+        if 0 <= row < height and 0 <= col < width:
+            field[row][col] = 'L'
+
+    # Игрок.
+    pr, pc = player["x"], player["y"]
+    if 0 <= pr < height and 0 <= pc < width:
+        field[pr][pc] = 'P'
+
+    # Враги.
+    for name in entities:
+        if name == player["name"]:
+            continue
+        er, ec = entities[name]["pos_x"], entities[name]["pos_y"]
+        if 0 <= er < height and 0 <= ec < width:
+            field[er][ec] = 'E'
+
+    return field
+
+
+def player_sees(target_name):
+    """
+    Видит ли игрок цель с текущей позиции (по прямой, без укрытий).
+
+    Видимость считается симметричной с точки зрения игрока: если игрок
+    видит врага, то и враг видит игрока (общая видимость от лица игрока).
+    """
+    if target_name == player["name"]:
+        return True
+    if target_name not in entities:
+        return False
+
+    field = build_field()
+
+    height, width = battle_ui["height"], battle_ui["width"]
+    pr, pc = player["x"], player["y"]
+    tr, tc = entities[target_name]["pos_x"], entities[target_name]["pos_y"]
+
+    # Границы.
+    if not (0 <= pr < height and 0 <= pc < width):
+        return False
+    if not (0 <= tr < height and 0 <= tc < width):
+        return False
+
+    # Быстрый Брезенхэм: идём от игрока к цели по клеткам.
+    # Любая промежуточная клетка со 'L' блокирует обзор.
+    r, c = pr, pc
+    dr = tr - pr
+    dc = tc - pc
+
+    steps = max(abs(dr), abs(dc))
+    if steps == 0:
+        return True
+
+    for i in range(1, steps + 1):
+        r = pr + round(dr * i / steps)
+        c = pc + round(dc * i / steps)
+        if (r, c) == (tr, tc):
+            break
+        if field[r][c] == 'L':
+            return False
+
+    return True
+
+
 def create_menu(menu_win, title, options, draw_callback=None):
     selected = 0
 
     while True:
         menu_win.clear()
-        
+
 
         menu_win.addstr(0, 2, title)
 
@@ -137,7 +255,7 @@ def create_enemy(enemy_number, height, width):
             "name": data["name"],
             "pos_x": random.randint(1, height),
             "pos_y": random.randint(1, width),
-            "distance_to_player": 1,
+            "distance_to_player": 0,
             "body": medical_system.generate_body_human(),
             "weapon": data["weapon"],
             "body_armor_names" : {
@@ -155,7 +273,7 @@ def create_enemy(enemy_number, height, width):
 def distance_player(enemy):
     enemy_pos = [enemy['pos_x'], enemy['pos_y']]
     player_pos = [player['x'], player['y']]
-    distance_to_player = math.dist(enemy_pos, player_pos)
+    distance_to_player = math.dist(enemy_pos, player_pos) * distance_normalize
     return distance_to_player
 
 def enemy_turn(enemy):
@@ -166,7 +284,10 @@ def enemy_turn(enemy):
     # мёртвый/без сознания игрок не может быть целью
     if not is_alive(player["name"]):
         return
-    
+    # Видимость симметрична: если игрок не видит врага, враг не видит игрока.
+    if not player_sees(enemy["name"]):
+        return
+
     player_limbs = []
     player_sub_limbs = []
 
@@ -177,7 +298,7 @@ def enemy_turn(enemy):
         else:
             player_limbs.append(i)
     body_part = random.choice(player_limbs)
-    
+
     # фильтр на удаление лишних ключей из тела
     for i in list(entities[player["name"]]["body"][body_part].keys()):
         if i == "size":
@@ -199,7 +320,9 @@ def enemy_turn(enemy):
         pass
 
     # пометка: координаты игрока - координаты противника = вектор направления к игроку для движения
-    if enemy["distance_to_player"] < 3.0:
+    # дистанция ближнего боя в метрах: если ближе — враг отступает, иначе подходит.
+    melee_distance = 3.0 * distance_normalize
+    if enemy["distance_to_player"] < melee_distance:
         enemy['pos_x'] -= (player['x'] - enemy['pos_x']) // 3
         enemy['pos_y'] -= (player['y'] - enemy['pos_y']) // 3
     else:
@@ -212,9 +335,9 @@ def enemy_turn(enemy):
 def update_enemies():
     #Безопасно удаляет убитых врагов и логирует их смерть. СДЕЛАТЬ - НА МЕСТЕ СМЕРТИ/ПОТЕРИ СОЗНАНИЯ СТАВИТЬ УНИКАЛЬНЫЙ СИМВОЛ
     global entities
-    
+
     alive = {}
-    
+
     for i in entities:
         entities[i]["body"] = medical_system.update_body(entities[i]["body"])
         #print(entities[i]["body"]["blood"])
@@ -255,7 +378,7 @@ def player_info(screen):
 def shoot(target, target_list, shooter, additional_accuracy=0):
     shooter_weapon = entities[shooter]["weapon"]
 
-    accuracy = calculate_accuracy(target,target_list,additional_accuracy=additional_accuracy)
+    accuracy = calculate_accuracy(target, target_list, shooter, additional_accuracy=additional_accuracy)
     if not accuracy:
         return {"hit": False, "penned": False, "damage": 0}
 
@@ -279,7 +402,7 @@ def get_armor(target, target_list):
             armor["thickness"] = entities[target]["body_armor"][target_list[0]][0]
             armor["angle"] = entities[target]["body_armor"][target_list[0]][1]
             return armor
-            
+
     armor["thickness"] = 0
     armor["angle"] = 0
     return armor
@@ -530,15 +653,15 @@ def main(stdscr):
     global active_enemies, logs, battle_ui, battle_data
 
     height, width = 12, 25
-    
+
     battle_screen = curses.newwin(height + 1, width, 2, 2)
 
     control_border = curses.newwin(height + 1, width, 2, width + 2)
     control_screen = control_border.derwin(height - 1, width - 2, 1, 1)
-    
+
     log_border = curses.newwin((height * 2) + 1, width * 2 + 16, 2, (width * 2) + 2)
     log_screen = log_border.derwin((height * 2) - 1, width * 2 + 14, 1, 1)
-    
+
     player_border = curses.newwin(height, width * 2, height + 3, 2)
     player_screen = player_border.derwin(10, 48, 1, 1)
 
@@ -546,13 +669,13 @@ def main(stdscr):
     control_screen.keypad(True)
 
     battle_ui = {
-        "height": height, 
+        "height": height,
         "width": width,
-        "battle_screen": battle_screen, 
+        "battle_screen": battle_screen,
         "control_screen": control_screen,
-        "control_border": control_border, 
+        "control_border": control_border,
         "log_border": log_border,
-        "log_screen": log_screen, 
+        "log_screen": log_screen,
         "player_border": player_border,
         "player_screen": player_screen,
                 }
@@ -560,7 +683,7 @@ def main(stdscr):
 
     add_log("=== Начало боя ===")
     create_enemy(2, height - 1, width - 1)
-    
+
     return render_state
 
 #Отрисовка интерфейса и обновление состояния врагов
@@ -626,7 +749,7 @@ def action_state(stdscr):
     global turn, turn_points
     render()
     choice = create_menu(battle_ui["control_screen"], f"Текущий ход: {turn}",["Атаковать", "Двигаться", "Действия", "Закончить ход"])
-    
+
     if choice == "Атаковать":
         if turn_points.attack_points == 0:
             add_log(f"Недостаточно очков атаки.")
@@ -685,7 +808,7 @@ def reload_state(stdscr):
         if player["weapon"]["ammo_cap"] > 0:
             total_ammo += 1
     player["weapon"]["ammo_cap"] = total_ammo
-    
+
     turn_points.action_points -= 1
 
     render()
@@ -712,10 +835,10 @@ def move_state(stdscr):
 
     control_screen = battle_ui["control_screen"]
     height, width = battle_ui["height"], battle_ui["width"]
-    
+
     step_amount = []
     steps_distance = {}
-    
+
     for i in range(1, turn_points.walk_points + 1):
         step_amount.append(f"{i * distance_normalize} метров")
         steps_distance[f"{i * distance_normalize} метров"] = i
@@ -727,7 +850,7 @@ def move_state(stdscr):
 
     movement = {"Север": (-steps, 0), "Юг": (steps, 0),"Запад": (0, -steps), "Восток": (0, steps),}
     dx, dy = movement[direction]
-    
+
     turn_points.walk_points -= steps
 
     player["x"] += dx
@@ -735,7 +858,7 @@ def move_state(stdscr):
     player["x"] = max(1, min(height - 1, player["x"]))
     player["y"] = max(1, min(width - 2, player["y"]))
     add_log(f"Игрок двинулся {direction} на {steps} кл.")
-    
+
     return action_state
 
 # выбор типа атаки
@@ -767,11 +890,11 @@ def get_attacks(shooter=player["name"]):
 
 # выбор цели для атаки
 def target_state(stdscr):
-    options = [entity for entity in entities if entity != player["name"] and is_alive(entity)]
+    options = [entity for entity in entities if entity != player["name"] and is_alive(entity) and player_sees(entity)]
     options.append("Назад...")
 
     if not options or options == ["Назад..."]:
-        add_log("Нет доступных целей для атаки")
+        add_log("Нет целей в зоне видимости")
         return action_state
 
     target = create_menu(battle_ui["control_screen"], "Выбор цели", options)

@@ -253,6 +253,14 @@ def weapons_stat_updater(weapon):
     else:
         weapon["bullet_impulse"] = round((caliber_data[weapon["caliber"]]['mass'] / 1000) * weapon["muzzle_velocity"], 3) #формула - масса пули в кг умножить на скоррость (в м/с, но там и так такое), итог кг на метр в секунду
     weapon["recoil"] = round(max(0, weapon["bullet_impulse"] - weapon["weight"]), 3)
+    # Эффективная дальность (метры) — дешёвый прокси точности.
+    # Длинный ствол + высокая дульная скорость = более настильная траектория = точнее на дистанции.
+    # Позволяет не считать MOA для каждого ствола, а вывести профиль дальности из уже имеющихся данных.
+    if "shotgun" in weapon["tags"]:
+        velocity = caliber_data[weapon["caliber"]]["muzzle_velocity"]
+    else:
+        velocity = weapon["muzzle_velocity"]
+    weapon["effective_range"] = round(weapon["barrel_length"] * velocity / 20)
     #print(weapon["ergonomics"], weapon["bullet_impulse"], weapon["recoil"], weapon["caliber"])
     return weapon
 
