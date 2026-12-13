@@ -130,7 +130,8 @@ weapons_data_rifles = {
             "single_round_load": True,
             "chamber": True,
 
-        }
+        },
+        "tier": 2
 
     }
 }
@@ -253,11 +254,10 @@ def weapons_stat_updater(weapon):
     else:
         weapon["bullet_impulse"] = round((caliber_data[weapon["caliber"]]['mass'] / 1000) * weapon["muzzle_velocity"], 3) #формула - масса пули в кг умножить на скоррость (в м/с, но там и так такое), итог кг на метр в секунду
     weapon["recoil"] = round(max(0, weapon["bullet_impulse"] - weapon["weight"]), 3)
-    # Эффективная дальность (метры) — дешёвый прокси точности.
-    # Длинный ствол + высокая дульная скорость = более настильная траектория = точнее на дистанции.
-    # Позволяет не считать MOA для каждого ствола, а вывести профиль дальности из уже имеющихся данных.
+    # Эффективная дальность (метры) - дешевый расчет точности.
+    # Длинный ствол + высокая дульная скорость = более настильная траектория + точнее на дистанции.
     if "shotgun" in weapon["tags"]:
-        velocity = caliber_data[weapon["caliber"]]["muzzle_velocity"]
+        velocity = caliber_data[weapon["caliber"]]["muzzle_velocity"] / 10
     else:
         velocity = weapon["muzzle_velocity"]
     weapon["effective_range"] = round(weapon["barrel_length"] * velocity / 20)
@@ -356,6 +356,6 @@ armor_helmets = {
     "Whirlpool Low-Cut Helmet B0": [8, 40]
 }
 
-for i in weapons_data:
-    weapons_data[i] = weapons_stat_updater(weapons_data[i])
-    #print(weapons_data[i]['tier'], i)
+#for i in weapons_data:
+    #weapons_data[i] = weapons_stat_updater(weapons_data[i])
+    #print(weapons_data[i]["effective_range"], i)

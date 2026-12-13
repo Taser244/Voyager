@@ -130,8 +130,9 @@ def calculate_pen(result, armor=1, angle=0, armor_coeff=14.0):
     # расчет пробития говно которое надо будет потом переделать, но пока работает и похуй
     energy_need_to_pen = armor_coeff * player_gun_stats["true_caliber"] * (effective_thickness**1.5) // player_gun_stats["armor_pierce"]
 
-    armor_pen = calculate_ballistics(mass_g=player_gun_stats["mass"], velocity_mps=result['end_velocity'], bc=player_gun_stats['ballistic_coefficient'], target_distance_m=effective_thickness/1000, rho=7850)
+    #armor_pen = calculate_ballistics(mass_g=player_gun_stats["mass"], velocity_mps=result['end_velocity'], bc=player_gun_stats['ballistic_coefficient'], target_distance_m=effective_thickness/1000, rho=7850)
     #print(armor_pen)
+    #ПРО armor_pen забыли, оставлю в коменте на всякий но расчет энергии получается спокойно и без него
     #расчет потери энергии от пули в теле человека, rho=1036 это средняя плотность человеческого тела, дистанция в .20 это 20см УСЛОВНОЙ дистанции пули внутри тела
 
     energy_left = max(0, result['impact_energy'] - energy_need_to_pen)
@@ -143,7 +144,7 @@ def calculate_pen(result, armor=1, angle=0, armor_coeff=14.0):
         body_pen = calculate_ballistics(mass_g=player_gun_stats["mass"], velocity_mps=velocity_left, bc=player_gun_stats['ballistic_coefficient'], target_distance_m=0.20, rho=1036)
         dmg = body_pen["energy_loss"]
         endpoint = [True, dmg]
-        return endpoint#f"Оружие: {player_gun_stats['name']}, стартовая сила: {result["start_energy"]}. Сила удара об броню: {armor_pen['start_energy']}, нужно для пробития {energy_need_to_pen}, у пули осталось {energy_left} энергии, сила удара об тело: {body_pen["start_energy"]} на скорости {body_pen["start_velocity"]}, энергия переданная в тело: {body_pen["energy_loss"]}"
+        return endpoint#f"Оружие: {player_gun_stats['name']}, стартоваясила: {result["start_energy"]}. Сила удара об броню: {armor_pen['start_energy']}, нужно для пробития {energy_need_to_pen}, у пули осталось {energy_left} энергии, сила удара об тело: {body_pen["start_energy"]} на скорости {body_pen["start_velocity"]}, энергия переданная в тело: {body_pen["energy_loss"]}"
     else:
         endpoint = [False]
         return endpoint#f"Оружие: {player_gun_stats['name']}. Сила удара {result['impact_energy']}, толщина брони - {effective_thickness} мм, нужно для пробития {round(energy_need_to_pen)}.Нет пробития"
