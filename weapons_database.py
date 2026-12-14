@@ -257,7 +257,7 @@ def weapons_stat_updater(weapon):
     # Эффективная дальность (метры) - дешевый расчет точности.
     # Длинный ствол + высокая дульная скорость = более настильная траектория + точнее на дистанции.
     if "shotgun" in weapon["tags"]:
-        velocity = caliber_data[weapon["caliber"]]["muzzle_velocity"] / 10
+        velocity = caliber_data[weapon["caliber"]]["muzzle_velocity"] / 10 #дробовики чет слишком точные, урежем для реализма
     else:
         velocity = weapon["muzzle_velocity"]
     weapon["effective_range"] = round(weapon["barrel_length"] * velocity / 20)

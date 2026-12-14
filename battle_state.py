@@ -132,90 +132,6 @@ def is_game_over():
     )
 
 
-def build_field():
-    """
-    Чистое (без curses) представление поля боя.
-
-    Возвращает сетку высотой x шириной из battle_ui, где:
-      - ' ' — пустая клетка
-      - 'L' — препятствие (стена)
-      - 'P' / 'E' — позиции игрока и врагов.
-
-    Координаты хранятся строкой x колонка: field[row][col].
-    Для сущностей используются их поля x (строка) и y (колонка),
-    аналогично тому, как это делает generate_map().
-    """
-    height, width = battle_ui["height"], battle_ui["width"]
-
-    field = [[' ' for _ in range(width)] for _ in range(height)]
-
-    # Препятствия ('L') — map_data записывается как [y=строка, x=колонка].
-    for coord in map_data:
-        row, col = coord[0], coord[1]
-        if 0 <= row < height and 0 <= col < width:
-            field[row][col] = 'L'
-
-    # Игрок.
-    pr, pc = player["x"], player["y"]
-    if 0 <= pr < height and 0 <= pc < width:
-        field[pr][pc] = 'P'
-
-    # Враги.
-    for name in entities:
-        if name == player["name"]:
-            continue
-        er, ec = entities[name]["pos_x"], entities[name]["pos_y"]
-        if 0 <= er < height and 0 <= ec < width:
-            field[er][ec] = 'E'
-
-    return field
-
-
-def player_sees(target_name):
-    """
-    Видит ли игрок цель с текущей позиции (по прямой, без укрытий).
-
-    Видимость считается симметричной с точки зрения игрока: если игрок
-    видит врага, то и враг видит игрока (общая видимость от лица игрока).
-    """
-    if target_name == player["name"]:
-        return True
-    if target_name not in entities:
-        return False
-
-    field = build_field()
-
-    height, width = battle_ui["height"], battle_ui["width"]
-    pr, pc = player["x"], player["y"]
-    tr, tc = entities[target_name]["pos_x"], entities[target_name]["pos_y"]
-
-    # Границы.
-    if not (0 <= pr < height and 0 <= pc < width):
-        return False
-    if not (0 <= tr < height and 0 <= tc < width):
-        return False
-
-    # Быстрый Брезенхэм: идём от игрока к цели по клеткам.
-    # Любая промежуточная клетка со 'L' блокирует обзор.
-    r, c = pr, pc
-    dr = tr - pr
-    dc = tc - pc
-
-    steps = max(abs(dr), abs(dc))
-    if steps == 0:
-        return True
-
-    for i in range(1, steps + 1):
-        r = pr + round(dr * i / steps)
-        c = pc + round(dc * i / steps)
-        if (r, c) == (tr, tc):
-            break
-        if field[r][c] == 'L':
-            return False
-
-    return True
-
-
 def create_menu(menu_win, title, options, draw_callback=None):
     selected = 0
 
@@ -285,8 +201,6 @@ def enemy_turn(enemy):
     if not is_alive(player["name"]):
         return
     # Видимость симметрична: если игрок не видит врага, враг не видит игрока.
-    if not player_sees(enemy["name"]):
-        return
 
     player_limbs = []
     player_sub_limbs = []
@@ -890,7 +804,7 @@ def get_attacks(shooter=player["name"]):
 
 # выбор цели для атаки
 def target_state(stdscr):
-    options = [entity for entity in entities if entity != player["name"] and is_alive(entity) and player_sees(entity)]
+    options = [entity for entity in entities if entity != player["name"] and is_alive(entity)]
     options.append("Назад...")
 
     if not options or options == ["Назад..."]:
@@ -906,10 +820,7 @@ def target_state(stdscr):
     battle_data["target"] = entities[target]["name"]
 
     battle_screen = battle_ui["battle_screen"]
-    battle_screen.addch(
-        entities[target]["pos_x"], entities[target]["pos_y"],
-        "E", curses.A_BLINK
-    )
+    battle_screen.addch(entities[target]["pos_x"], entities[target]["pos_y"],"E", curses.A_BLINK)
     battle_screen.refresh()
     return body_part_state
 
