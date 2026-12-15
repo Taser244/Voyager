@@ -382,10 +382,6 @@ armor_bodyarmor = {
             "thorax":    {"thickness": 10, "angle": 30},
             "abdomen":   {"thickness": 8,  "angle": 30},
             "pelvis":    {"thickness": 6,  "angle": 20},
-            "left_arm":  {"thickness": 6,  "angle": 10},
-            "right_arm": {"thickness": 6,  "angle": 10},
-            "left_leg":  {"thickness": 5,  "angle": 10},
-            "right_leg": {"thickness": 5,  "angle": 10},
         },
     },
 }
@@ -395,7 +391,7 @@ armor_helmets = {
         "armor_class": "light",
         "weight": 1.2,
         "zones": {
-            "head": {"thickness": 5, "angle": 35},
+            "head": {"thickness": 4, "angle": 35},
         },
     },
     "Whirlpool Low-Cut Helmet B0": {
@@ -403,7 +399,7 @@ armor_helmets = {
         "armor_class": "medium",
         "weight": 1.8,
         "zones": {
-            "head": {"thickness": 8, "angle": 40},
+            "head": {"thickness": 6, "angle": 40},
         },
     },
 }

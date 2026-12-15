@@ -65,6 +65,42 @@ accuracy_dict = {
 # При distance == 2 * effective_range штраф равен DISTANCE_FALLOFF процентов.
 DISTANCE_FALLOFF = 60
 
+# Градации защиты по толщине (мм стального эквивалента).
+# Каждый кортеж: (граница включительно, описание).
+ARMOR_LABELS = [
+    (3, "лёгкая"),
+    (6, "средняя"),
+    (9, "тяжёлая"),
+]
+
+# Читаемые названия зон тела для логов (ключи medical_system -> русский текст).
+BODY_PART_NAMES = {
+    "head": "голова",
+    "thorax": "грудь",
+    "abdomen": "живот",
+    "pelvis": "таз",
+    "left_arm": "левая рука",
+    "right_arm": "правая рука",
+    "left_leg": "левая нога",
+    "right_leg": "правая нога",
+    "forehead": "лоб",
+    "eyes": "глаза",
+    "jaws": "челюсть",
+    "left_side": "левая сторона",
+    "right_side": "правая сторона",
+    "upper_arm": "плечо",
+    "forearm": "предплечье",
+    "hand": "кисть",
+    "upper_stomach": "верх живота",
+    "centre_stomach": "центр живота",
+    "lower_stomach": "низ живота",
+    "greater_pelvis": "большой таз",
+    "lesser_pelvis": "малый таз",
+    "thigh": "бедро",
+    "knee": "колено",
+    "lower_leg": "голень",
+    "foot": "стопа",
+}
 
 def distance_between(a_name, b_name):
     """Евклидово расстояние между двумя сущностями в клетках."""
@@ -234,9 +270,15 @@ def enemy_turn(enemy):
     enemy["distance_to_player"] = distance_player(enemy)
     player["distance_to_player"] = enemy["distance_to_player"]
 
+    # Список атак по оружию врага (тот же get_attacks, что и у игрока).
+    enemy_attacks = get_attacks(enemy["name"])
+    # Оружие без распознанных боевых тегов — стреляем прицельным по умолчанию.
+    if not enemy_attacks:
+        enemy_attacks = ["Прицельный выстрел"]
+
     for i in range(enemy_turns.attack_points):
-        precision_shot(player["name"], [body_part, sub_bodypart], enemy["name"])
-        add_log(f"{enemy["name"]} выстрелил из {enemy['weapon']["name"]} в {[body_part, sub_bodypart]}")
+        attack = random.choice(enemy_attacks)
+        perform_attack(attack, player["name"], [body_part, sub_bodypart], enemy["name"])
     for i in range(enemy_turns.action_points):
         pass
     for i in range(enemy_turns.walk_points):
@@ -306,7 +348,9 @@ def shoot(target, target_list, shooter, additional_accuracy=0):
         return {"hit": False, "penned": False, "damage": 0}
 
     armor = get_armor(target, target_list)
-    local_distance = entities[target]["distance_to_player"]
+    # Дистанцию считаем всегда актуально из координат (в метрах), а не берём
+    # из кэшированного поля distance_to_player, которое может устареть после движения.
+    local_distance = distance_between(shooter, target) * distance_normalize
 
     penetration = weapon_data.shot(shooter_weapon, armor["thickness"], local_distance, armor["angle"])
     if penetration[0]:
@@ -320,8 +364,13 @@ def shoot(target, target_list, shooter, additional_accuracy=0):
 
 def get_armor(target, target_list):
     armor = {}
-    if "body_armor" in entities[target]:
+    # это чтоб можно было вызывать и с общей зоной thorax, так и подзоной thorax/left_side
+    if isinstance(target_list, str):
+        zone = target_list
+    else:
         zone = target_list[0]
+
+    if "body_armor" in entities[target]:
         if zone in entities[target]["body_armor"]:
             armor["thickness"] = entities[target]["body_armor"][zone]["thickness"]
             armor["angle"] = entities[target]["body_armor"][zone]["angle"]
@@ -331,38 +380,90 @@ def get_armor(target, target_list):
     armor["angle"] = 0
     return armor
 
+def armor_label(thickness):
+    """Примерное описание защиты по толщине (без точного значения в мм)."""
+    return next(
+        (name for limit, name in reversed(ARMOR_LABELS) if thickness >= limit),
+        "нет защиты",
+    )
+
+def format_zone(target_list):
+    """Читаемое представление зоны: грудь (левая сторона)."""
+    if isinstance(target_list, str):
+        return BODY_PART_NAMES.get(target_list, target_list)
+    zone = BODY_PART_NAMES.get(target_list[0], target_list[0])
+    if len(target_list) > 1 and target_list[1]:
+        sub = BODY_PART_NAMES.get(target_list[1], target_list[1])
+        return f"{zone} ({sub})"
+    return zone
+
+
+def target_phrase(target):
+    """Фраза «по кому» для лога: явно указываем игрока."""
+    if target == player["name"]:
+        return "по игроку"
+    return f"по цели «{target}»"
+
+
+def shooter_label(shooter):
+    """Кто и из чего стреляет."""
+    return f"{shooter} [{entities[shooter]['weapon']['name']}]"
+
 # ТИПЫ АТАК
 def normal_burst(target, target_list, shooter=player["name"]):
     weapon = entities[shooter]["weapon"]
     recoil = -5
 
+    hit_counter = 0
+    pen_counter = 0
+    dmg_counter = 0
+    shots_fired = 0
+
     for _ in range(weapon["tags"]["burst_fire"]):
         if weapon["ammo_cap"] <= 0:
-            add_log("Нет патронов!")
+            add_log(f"{shooter}: нет патронов.")
             break
         if not is_alive(target):
             break
 
-        shoot(target, target_list, shooter, additional_accuracy=recoil)
+        result = shoot(target, target_list, shooter, additional_accuracy=recoil)
+        shots_fired += 1
+
+        if result["hit"]:
+            hit_counter += 1
+        if result["penned"]:
+            pen_counter += 1
+            dmg_counter += result["damage"]
 
         recoil -= weapon["recoil"]
         weapon["ammo_cap"] -= 1
+
+    if shots_fired:
+        add_log(
+            f"{shooter_label(shooter)}: обычная очередь ({shots_fired} выстр.) "
+            f"{target_phrase(target)}, зона — {format_zone(target_list)}: "
+            f"попаданий {hit_counter}, пробитий {pen_counter}, урон {dmg_counter}."
+        )
 
 def precision_shot(target, target_list, shooter=player["name"]):
     weapon = entities[shooter]["weapon"]
 
     if weapon["ammo_cap"] <= 0:
-        add_log("Нет патронов!")
+        add_log(f"{shooter}: нет патронов.")
         return
 
-    result = shoot(target, target_list, shooter,additional_accuracy=40)
+    result = shoot(target, target_list, shooter, additional_accuracy=40)
+    head = (
+        f"{shooter_label(shooter)}: прицельный выстрел "
+        f"{target_phrase(target)}, зона — {format_zone(target_list)}: "
+    )
     if result["hit"]:
         if result["penned"]:
-            add_log(f"Попадание в {target_list}, нанесено {result["damage"]}")
+            add_log(f"{head}попадание, {result['damage']} урона.")
         else:
-            add_log(f"Пуля не пробила броню")
+            add_log(f"{head}попадание, броня не пробита.")
     else:
-        add_log(f"Промах!")
+        add_log(f"{head}промах.")
 
     weapon["ammo_cap"] -= 1
     render()
@@ -374,74 +475,68 @@ def full_auto(target, target_list, shooter=player["name"]):
     shots = round(weapon["rpm"] / 100)
 
     hit_counter = 0
-    pen_counter = {"penned": 0, "not_penned": 0}
+    pen_counter = 0
     dmg_counter = 0
+    shots_fired = 0
 
     for _ in range(shots):
         if weapon["ammo_cap"] <= 0:
-            add_log("Нет патронов!")
+            add_log(f"{shooter}: нет патронов.")
             break
         if not is_alive(target):
             break
 
         result = shoot(target, target_list, shooter, additional_accuracy=recoil)
+        shots_fired += 1
 
         recoil -= weapon["recoil"]
         weapon["ammo_cap"] -= 1
 
         if result["hit"]:
             hit_counter += 1
-
         if result["penned"]:
-            pen_counter["penned"] += 1
+            pen_counter += 1
             dmg_counter += result["damage"]
 
-        elif result["hit"]:
-            pen_counter["not_penned"] += 1
-
-    hit_log = (f"{hit_counter} попаданий из {shots} "f"выстрелов по {target}")
-    pen_log = (f"Из них {pen_counter['penned']} добралось до тела, "f"{pen_counter['not_penned']} оставила броня")
-    dmg_log = (f"Суммарно нанесено {dmg_counter} "f"повреждений в {target_list}")
-
-    for log in [hit_log, pen_log, dmg_log]:
-        add_log(log)
+    if shots_fired:
+        add_log(
+            f"{shooter_label(shooter)}: полная очередь ({shots_fired} выстр.) "
+            f"{target_phrase(target)}, зона — {format_zone(target_list)}: "
+            f"попаданий {hit_counter}, пробитий {pen_counter}, урон {dmg_counter}."
+        )
         render()
-        time.sleep(0.4)
 
 def shotgun_single_shot(target, target_list, shooter=player["name"]):
     weapon = entities[shooter]["weapon"]
+    pellets = weapon["pellet_amount"]
+
+    if weapon["ammo_cap"] <= 0:
+        add_log(f"{shooter}: нет патронов.")
+        return
+
     hit_counter = 0
-    pen_counter = {"penned": 0, "not_penned": 0}
+    pen_counter = 0
     dmg_counter = 0
 
-    for _ in range(weapon["pellet_amount"]):
-        if weapon["ammo_cap"] <= 0:
-            add_log("Нет патронов!")
-            break
+    for _ in range(pellets):
         if not is_alive(target):
             break
 
         result = shoot(target, target_list, shooter)
         if result["hit"]:
             hit_counter += 1
-
         if result["penned"]:
-            pen_counter["penned"] += 1
+            pen_counter += 1
             dmg_counter += result["damage"]
-
-        elif result["hit"]:
-            pen_counter["not_penned"] += 1
 
     weapon["ammo_cap"] -= 1
 
-    hit_log = (f"{hit_counter} из {weapon["pellet_amount"]} снарядов попало в цель")
-    pen_log = (f"Из них {pen_counter['penned']} добралось до тела, "f"{pen_counter['not_penned']} оставила броня")
-    dmg_log = (f"Суммарно нанесено {dmg_counter} "f"повреждений в {target_list}")
-
-    for log in [hit_log, pen_log, dmg_log]:
-        add_log(log)
-        render()
-        time.sleep(0.4)
+    add_log(
+        f"{shooter_label(shooter)}: выстрел дробью ({hit_counter} из {pellets} дробин) "
+        f"{target_phrase(target)}, зона — {format_zone(target_list)}: "
+        f"пробитий {pen_counter}, урон {dmg_counter}."
+    )
+    render()
 
 def generate_map():
     global map_data
@@ -820,23 +915,52 @@ def get_attacks(shooter=player["name"]):
     tags = entities[shooter]["weapon"]["tags"]
     for tag in tags:
         if tag in data.attacks:
-            attackss.append(data.attacks[tag])
+            attack = data.attacks[tag]
+            # Несколько тегов могут вести к одной атаке — без дублей.
+            if attack not in attackss:
+                attackss.append(attack)
     return attackss
+
+
+# Имя атаки -> функция. Единый диспетчер для игрока и врагов.
+attack_functions = {
+    "Обычная очередь": normal_burst,
+    "Прицельный выстрел": precision_shot,
+    "Полная очередь": full_auto,
+    "Выстрел (дробовик)": shotgun_single_shot,
+}
+
+
+def perform_attack(attack, target, target_list, shooter):
+    """Выполнить атаку по имени для любого стрелка."""
+    func = attack_functions.get(attack)
+    if func is None:
+        return False
+    func(target, target_list, shooter)
+    return True
 
 # выбор цели для атаки
 def target_state(stdscr):
 
     def get_target_data(target):
-        if target not in entities:
-            return
         battle_screen = battle_ui["battle_screen"]
         player_screen = battle_ui["player_screen"]
 
-        distance = round(entities[target]["distance_to_player"])
+        # Перерисовываем поле боя, чтобы снять подсветку с предыдущей цели
+        # (generate_map() заново перекрывает все клетки поля).
+        generate_map()
 
-        #battle_screen.addch(entities[target]["pos_x"], entities[target]["pos_y"],"E", curses.A_BLINK)
-        player_screen.addstr(4, 1, f"Дистанция до цели: {distance}/{player["weapon"]["effective_range"]} метров.")
+        # Строка дистанции динамическая (разная длина числа), очищаем её перед записью.
+        player_screen.move(4, 0)
+        player_screen.clrtoeol()
+
+        if target in entities:
+            battle_screen.addch(entities[target]["pos_x"], entities[target]["pos_y"],"E", curses.A_BLINK)
+            distance = round(entities[target]["distance_to_player"])
+            player_screen.addstr(4, 1,f"Дистанция до цели: {distance}/{player["weapon"]["effective_range"]} метров.")
+
         player_screen.refresh()
+        battle_screen.refresh()
 
     options = [entity for entity in entities if entity != player["name"] and is_alive(entity)]
     options.append("Назад...")
@@ -863,6 +987,15 @@ def body_part_state(stdscr):
     target = battle_data["target"]
     limbs = []
 
+    def penetration_chance(body_part):
+        player_screen = battle_ui["player_screen"]
+        armor = get_armor(target, body_part)
+
+        player_screen.move(6, 0)
+        player_screen.clrtoeol()
+        player_screen.addstr(6, 1, f"Защита: {armor_label(armor['thickness'])}")
+        player_screen.refresh()
+
     # фильтр на удаление лишних ключей из тела
     for i in list(entities[target]["body"].keys()):
         if i in ("blood", "pain_level", "status", "normal_blood_level"):
@@ -870,7 +1003,7 @@ def body_part_state(stdscr):
         else:
             limbs.append(i)
 
-    battle_data["target_zone"] = create_menu(battle_ui["control_screen"], battle_data["target"], limbs)
+    battle_data["target_zone"] = create_menu(battle_ui["control_screen"], battle_data["target"], limbs, penetration_chance)
     return sub_body_part_state
 
 
@@ -902,14 +1035,7 @@ def execute_attack_state(stdscr):
     target_list = battle_data["target_list"]
     attack = battle_data["attack"]
 
-    if attack == "Обычная очередь":
-        normal_burst(target, target_list)
-    elif attack == "Прицельный выстрел":
-        precision_shot(target, target_list)
-    elif attack == "Полная очередь":
-        full_auto(target, target_list)
-    elif attack == "Выстрел (дробовик)":
-        shotgun_single_shot(target, target_list)
+    perform_attack(attack, target, target_list, player["name"])
 
     # Сразу удаляем убитых, чтобы они не ходили в этот же ход.
     update_enemies()
