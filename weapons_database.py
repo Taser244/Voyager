@@ -254,12 +254,11 @@ def weapons_stat_updater(weapon):
     else:
         weapon["bullet_impulse"] = round((caliber_data[weapon["caliber"]]['mass'] / 1000) * weapon["muzzle_velocity"], 3) #формула - масса пули в кг умножить на скоррость (в м/с, но там и так такое), итог кг на метр в секунду
     weapon["recoil"] = round(max(0, weapon["bullet_impulse"] - weapon["weight"]), 3)
-    # Эффективная дальность (метры) - дешевый расчет точности.
-    # Длинный ствол + высокая дульная скорость = более настильная траектория + точнее на дистанции.
     if "shotgun" in weapon["tags"]:
         velocity = caliber_data[weapon["caliber"]]["muzzle_velocity"] / 10 #дробовики чет слишком точные, урежем для реализма
     else:
         velocity = weapon["muzzle_velocity"]
+    # Эффективная дальность (метры) - длина ствола * на скорость снаряда / условное значение для нормализации.
     weapon["effective_range"] = round(weapon["barrel_length"] * velocity / 20)
     #print(weapon["ergonomics"], weapon["bullet_impulse"], weapon["recoil"], weapon["caliber"])
     return weapon
@@ -346,16 +345,69 @@ caliber_data = {
 
 # первое значение - толщина в эквиваленте обычной mild steel, второе - угол попадания, использовать для неравномерной брони и симуляции остановки
 armor_bodyarmor = {
-    "Whirlpool Soft Vest Light": [4, 0],
-    "Whirlpool Soft Vest Standard": [6, 0],
-    "Horsehead Defense Pro": [8, 15],
-    "Horsehead Defense Titan+": [10, 30]
+    "Whirlpool Soft Vest Light": {
+        "tier": 2,
+        "armor_class": "light",
+        "weight": 2.4,
+        "zones": {
+            "thorax":  {"thickness": 4, "angle": 0},
+            "abdomen": {"thickness": 2, "angle": 0},
+        },
+    },
+    "Whirlpool Soft Vest Standard": {
+        "tier": 2,
+        "armor_class": "light",
+        "weight": 3.1,
+        "zones": {
+            "thorax":  {"thickness": 6, "angle": 0},
+            "abdomen": {"thickness": 4, "angle": 0},
+        },
+    },
+    "Horsehead Defense Pro": {
+        "tier": 3,
+        "armor_class": "medium",
+        "weight": 8.5,
+        "zones": {
+            "thorax":   {"thickness": 8,  "angle": 15},
+            "abdomen":  {"thickness": 6,  "angle": 15},
+            "left_arm": {"thickness": 4,  "angle": 0},
+            "right_arm": {"thickness": 4, "angle": 0},
+        },
+    },
+    "Horsehead Defense Titan+": {
+        "tier": 4,
+        "armor_class": "heavy",
+        "weight": 14.0,
+        "zones": {
+            "thorax":    {"thickness": 10, "angle": 30},
+            "abdomen":   {"thickness": 8,  "angle": 30},
+            "pelvis":    {"thickness": 6,  "angle": 20},
+            "left_arm":  {"thickness": 6,  "angle": 10},
+            "right_arm": {"thickness": 6,  "angle": 10},
+            "left_leg":  {"thickness": 5,  "angle": 10},
+            "right_leg": {"thickness": 5,  "angle": 10},
+        },
+    },
 }
 armor_helmets = {
-    "Whirlpool Low-Cut Helmet A1": [5, 35],
-    "Whirlpool Low-Cut Helmet B0": [8, 40]
+    "Whirlpool Low-Cut Helmet A1": {
+        "tier": 2,
+        "armor_class": "light",
+        "weight": 1.2,
+        "zones": {
+            "head": {"thickness": 5, "angle": 35},
+        },
+    },
+    "Whirlpool Low-Cut Helmet B0": {
+        "tier": 3,
+        "armor_class": "medium",
+        "weight": 1.8,
+        "zones": {
+            "head": {"thickness": 8, "angle": 40},
+        },
+    },
 }
 
-#for i in weapons_data:
-    #weapons_data[i] = weapons_stat_updater(weapons_data[i])
+for i in weapons_data:
+    weapons_data[i] = weapons_stat_updater(weapons_data[i])
     #print(weapons_data[i]["effective_range"], i)

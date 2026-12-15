@@ -23,6 +23,7 @@ def init_player():
     player["weapon"] = "Marlin 1895 SBL"
     player["weapon"] = get_weapon_stats(player["weapon"])
     player["body"] = medical_system.generate_body_human()
+    player["type"] = "player"
     entities[player["name"]] = player
 
 
@@ -109,7 +110,7 @@ def calculate_accuracy(target, body_part, shooter, additional_accuracy=0):
 def add_log(message):
     """Добавить событие в лог (хранится не более MAX_LOGS записей)."""
     logs.append(message)
-    if len(logs) > MAX_LOGS:
+    while len(logs) > MAX_LOGS:
         logs.pop(0)
 
 
@@ -137,8 +138,6 @@ def create_menu(menu_win, title, options, draw_callback=None):
 
     while True:
         menu_win.clear()
-
-
         menu_win.addstr(0, 2, title)
 
         for i, option in enumerate(options):
@@ -167,6 +166,17 @@ def create_enemy(enemy_number, height, width):
     global entities
     for i in range(int(enemy_number)):
         data = npc.get_enemy()
+        # Броня: два слота (helmet/vest), каждый — предмет с полем zones.
+        # Раскрываем зоны предметов в плоскую карту зона -> {thickness, angle},
+        # чтобы get_armor() искал защиту по target_list[0] без знания о предметах.
+        helmet_name, helmet = data["armor"]["helmet"]
+        vest_name, vest = data["armor"]["vest"]
+
+        body_armor = {}
+        for armor_piece in (helmet, vest):
+            for zone, params in armor_piece["zones"].items():
+                body_armor[zone] = {"thickness": params["thickness"], "angle": params["angle"]}
+
         enemy = {
             "name": data["name"],
             "pos_x": random.randint(1, height),
@@ -175,14 +185,13 @@ def create_enemy(enemy_number, height, width):
             "body": medical_system.generate_body_human(),
             "weapon": data["weapon"],
             "body_armor_names" : {
-                "head": data["armor"]["head"][0],
-                "thorax": data["armor"]["thorax"][0]
+                "head": helmet_name,
+                "thorax": vest_name
             },
-            "body_armor": {
-                "head": data["armor"]["head"][1],
-                "thorax": data["armor"]["thorax"][1],
-            }
+            "body_armor": body_armor,
+            "type": "enemy"
         }
+        enemy["distance_to_player"] = distance_player(enemy)
         entities[enemy["name"]] = enemy
         add_log(f"Появился {enemy['name']}")
 
@@ -312,9 +321,10 @@ def shoot(target, target_list, shooter, additional_accuracy=0):
 def get_armor(target, target_list):
     armor = {}
     if "body_armor" in entities[target]:
-        if target_list[0] in entities[target]["body_armor"]:
-            armor["thickness"] = entities[target]["body_armor"][target_list[0]][0]
-            armor["angle"] = entities[target]["body_armor"][target_list[0]][1]
+        zone = target_list[0]
+        if zone in entities[target]["body_armor"]:
+            armor["thickness"] = entities[target]["body_armor"][zone]["thickness"]
+            armor["angle"] = entities[target]["body_armor"][zone]["angle"]
             return armor
 
     armor["thickness"] = 0
@@ -484,6 +494,7 @@ def generate_map():
             battle_screen.addch(y, x, char)
 
 
+
 def line_of_sight(x0, y0, x1, y1, field):
     """
     Supercover Line of Sight.
@@ -619,6 +630,8 @@ def render():
 
     log_border = battle_ui["log_border"]
     log_screen = battle_ui["log_screen"]
+    log_height, log_width = log_screen.getmaxyx()
+    col_width = max(1, log_width - 1)
 
     player_border = battle_ui["player_border"]
     player_screen = battle_ui["player_screen"]
@@ -640,9 +653,17 @@ def render():
 
     generate_map()
 
-    for i, item in enumerate(logs):
-        text = ("* " + item)[:98]
-        log_screen.addstr(i, 0, text)
+    lines = []
+    for item in logs:
+        text = "* " + item
+        while len(text) > col_width:
+             lines.append(text[:col_width])
+             text = text[col_width:]
+        lines.append(text)
+
+    lines = lines[-log_height:]
+    for row, line in enumerate(lines):
+        log_screen.addstr(row, 0, line)
 
     player_info(player_screen)
 
@@ -804,6 +825,19 @@ def get_attacks(shooter=player["name"]):
 
 # выбор цели для атаки
 def target_state(stdscr):
+
+    def get_target_data(target):
+        if target not in entities:
+            return
+        battle_screen = battle_ui["battle_screen"]
+        player_screen = battle_ui["player_screen"]
+
+        distance = round(entities[target]["distance_to_player"])
+
+        #battle_screen.addch(entities[target]["pos_x"], entities[target]["pos_y"],"E", curses.A_BLINK)
+        player_screen.addstr(4, 1, f"Дистанция до цели: {distance}/{player["weapon"]["effective_range"]} метров.")
+        player_screen.refresh()
+
     options = [entity for entity in entities if entity != player["name"] and is_alive(entity)]
     options.append("Назад...")
 
@@ -811,7 +845,7 @@ def target_state(stdscr):
         add_log("Нет целей в зоне видимости")
         return action_state
 
-    target = create_menu(battle_ui["control_screen"], "Выбор цели", options)
+    target = create_menu(battle_ui["control_screen"], "Выбор цели", options, get_target_data)
 
     if target == "Назад...":
         return action_state
@@ -881,7 +915,6 @@ def execute_attack_state(stdscr):
     update_enemies()
 
     return action_state
-
 
 def enemy_turn_state(stdscr):
     for enemy in entities:

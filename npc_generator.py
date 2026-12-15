@@ -192,7 +192,10 @@ def create_enemy(tag):
 	enemy["name"] = f"{random.choice(operative_name)} {random.choice(callsigns)}"
 	enemy["weapon"] = random.choice(list(weapons_database.weapons_data))
 	enemy["weapon"] = {'name': enemy["weapon"]} | weapons_database.weapons_data[enemy["weapon"]] | weapons_database.caliber_data[weapons_database.weapons_data[enemy["weapon"]]["caliber"]]
-	enemy["armor"] = {'head': random.choice(list(weapons_database.armor_helmets.items())), "thorax": random.choice(list(weapons_database.armor_bodyarmor.items()))}
+	enemy["armor"] = {
+		"helmet": random.choice(list(weapons_database.armor_helmets.items())),
+		"vest": random.choice(list(weapons_database.armor_bodyarmor.items())),
+	}
 	return enemy
 
 def get_npc(tag=None):
