@@ -102,6 +102,14 @@ BODY_PART_NAMES = {
     "foot": "стопа",
 }
 
+# Направления шагового режима: (иконка + название, смещение по строкам/колонкам, подпись).
+MOVE_DIRECTIONS = [
+    ("\u2191 Север",  -1, 0, "север"),
+    ("\u2193 Юг",      1, 0, "юг"),
+    ("\u2190 Запад",   0, -1, "запад"),
+    ("\u2192 Восток",  0, 1, "восток"),
+]
+
 def distance_between(a_name, b_name):
     """Евклидово расстояние между двумя сущностями в клетках."""
     a = entities[a_name]
@@ -144,17 +152,57 @@ def calculate_accuracy(target, body_part, shooter, additional_accuracy=0):
 
 
 def add_log(message):
-    """Добавить событие в лог (хранится не более MAX_LOGS записей)."""
+    #Добавить событие в лог (хранится не более MAX_LOGS записей)
     logs.append(message)
     while len(logs) > MAX_LOGS:
         logs.pop(0)
 
 
 def is_alive(entity_name):
-    """Жива ли сущность. Отсутствующая сущность считается мёртвой."""
+    #Жива ли сущность. Отсутствующая сущность считается мёртвой
     if entity_name not in entities:
         return False
     return entities[entity_name]["body"]["status"] == "alive"
+
+
+def has_type(entity_name, entity_type):
+    #Проверка типа сущности по тегу
+    return entity_name in entities and entities[entity_name].get("type") == entity_type
+
+
+def is_enemy(entity_name):
+    return has_type(entity_name, "enemy")
+
+
+def is_player(entity_name):
+    return has_type(entity_name, "player")
+
+
+def is_visible_on_map(entity_name):
+    """
+    Видна ли сущность на отрисованной карте (по символу в буфере поля).
+
+    generate_map() затирает невидимые клетки пробелом, поэтому символ 'E'
+    в позиции врага есть только тогда, когда он в зоне видимости.
+    """
+    if entity_name not in entities:
+        return False
+    entity = entities[entity_name]
+    # У игрока позиция в x/y, у врага — pos_x/pos_y (pos_x — строка, pos_y — колонка).
+    row = entity.get("pos_x", entity.get("x"))
+    col = entity.get("pos_y", entity.get("y"))
+
+    battle_screen = battle_ui.get("battle_screen")
+    if battle_screen is None:
+        return False
+
+    try:
+        ch = battle_screen.inch(row, col) & 0xFF
+    except curses.error:
+        return False
+
+    # Символ 'E' в этой клетке означает, что враг нарисован и, значит, виден.
+    return ch == ord("E")
 
 
 def is_game_over():
@@ -164,7 +212,7 @@ def is_game_over():
         return True
     # Победа: нет активных врагов.
     return not any(
-        name != player["name"] and is_alive(name)
+        is_enemy(name) and is_alive(name)
         for name in entities
     )
 
@@ -245,7 +293,9 @@ def enemy_turn(enemy):
     # мёртвый/без сознания игрок не может быть целью
     if not is_alive(player["name"]):
         return
-    # Видимость симметрична: если игрок не видит врага, враг не видит игрока.
+    # Видимость: если врага не видно на карте — он не видит игрока.
+    if not is_visible_on_map(enemy["name"]):
+        return
 
     player_limbs = []
     player_sub_limbs = []
@@ -397,13 +447,11 @@ def format_zone(target_list):
         return f"{zone} ({sub})"
     return zone
 
-
 def target_phrase(target):
     """Фраза «по кому» для лога: явно указываем игрока."""
-    if target == player["name"]:
+    if is_player(target):
         return "по игроку"
     return f"по цели «{target}»"
-
 
 def shooter_label(shooter):
     """Кто и из чего стреляет."""
@@ -568,7 +616,7 @@ def generate_map():
     field[player["x"]][player["y"]] = 'P'
 
     for enemy in entities:
-        if enemy != player["name"]:
+        if is_enemy(enemy):
             ex = entities[enemy]["pos_x"]
             ey = entities[enemy]["pos_y"]
 
@@ -849,7 +897,11 @@ def weapon_swap_state(stdscr):
 
 def examine_state(stdscr):
     global turn_points
-    options = list(entities)
+    # Осматривать можно только врагов (по тегу type, а не по имени).
+    options = [entity for entity in entities if is_enemy(entity) if is_visible_on_map(entity)]
+    if not options:
+        add_log("Нет целей для осмотра")
+        return acting_state
     options.append("Назад")
 
     choice = create_menu(battle_ui["control_screen"], "Осмотр", options)
@@ -860,34 +912,88 @@ def examine_state(stdscr):
     return acting_state
 
 # движение игрока
+def is_walkable(row, col):
+    """Можно ли встать на клетку (в границах поля, не стена, не занята врагом/игроком)."""
+    height, width = battle_ui["height"], battle_ui["width"]
+    # Рабочая область поля (1..height-1 по строкам, 1..width-2 по колонкам — как в клампе ходьбы).
+    if not (1 <= row <= height - 1 and 1 <= col <= width - 2):
+        return False
+    # Стены: map_data содержит [row, col].
+    for wall in map_data:
+        if wall[0] == row and wall[1] == col:
+            return False
+    # Занято другой сущностью.
+    for name in entities:
+        e = entities[name]
+        ex = e.get("pos_x", e.get("x"))
+        ey = e.get("pos_y", e.get("y"))
+        if ex == row and ey == col:
+            return False
+    return True
+
+
 def move_state(stdscr):
     global turn_points
 
     control_screen = battle_ui["control_screen"]
-    height, width = battle_ui["height"], battle_ui["width"]
+    battle_screen = battle_ui["battle_screen"]
 
-    step_amount = []
-    steps_distance = {}
+    def preview_move(option):
+        """Подсветить клетку, куда шагнёт игрок в выбранном направлении."""
+        if option == "Закончить":
+            generate_map()
+            battle_screen.refresh()
+            return
 
-    for i in range(1, turn_points.walk_points + 1):
-        step_amount.append(f"{i * distance_normalize} метров")
-        steps_distance[f"{i * distance_normalize} метров"] = i
+        # Найдём смещение по подписи-направлению.
+        dr = dc = 0
+        for label, r, c, _ in MOVE_DIRECTIONS:
+            if label == option:
+                dr, dc = r, c
+                break
 
-    direction = create_menu(control_screen, "Двигаться на...",["Север", "Юг", "Запад", "Восток"])
-    distance = create_menu(control_screen, "Дистанция", step_amount)
+        target_row = player["x"] + dr
+        target_col = player["y"] + dc
 
-    steps = steps_distance[distance]
+        generate_map()
+        if is_walkable(target_row, target_col):
+            # Подсветка целевой клетки — используем обратный видео-атрибут.
+            battle_screen.addch(target_row, target_col, ".", curses.A_REVERSE)
+        battle_screen.refresh()
 
-    movement = {"Север": (-steps, 0), "Юг": (steps, 0),"Запад": (0, -steps), "Восток": (0, steps),}
-    dx, dy = movement[direction]
+    while turn_points.walk_points > 0:
+        options = [label for label, _, _, _ in MOVE_DIRECTIONS]
+        options.append("Закончить")
 
-    turn_points.walk_points -= steps
+        choice = create_menu(
+            control_screen,
+            f"Двигаться ({turn_points.walk_points} шаг.)",
+            options,
+            preview_move,
+        )
 
-    player["x"] += dx
-    player["y"] += dy
-    player["x"] = max(1, min(height - 1, player["x"]))
-    player["y"] = max(1, min(width - 2, player["y"]))
-    add_log(f"Игрок двинулся {direction} на {steps} кл.")
+        if choice == "Закончить":
+            break
+
+        # Находим смещение по выбранному направлению.
+        dr = dc = 0
+        direction_name = ""
+        for label, r, c, name in MOVE_DIRECTIONS:
+            if label == choice:
+                dr, dc, direction_name = r, c, name
+                break
+
+        new_row = player["x"] + dr
+        new_col = player["y"] + dc
+
+        if not is_walkable(new_row, new_col):
+            add_log(f"Путь на {direction_name} перекрыт.")
+            continue
+
+        player["x"] = new_row
+        player["y"] = new_col
+        turn_points.walk_points -= 1
+        add_log(f"Игрок двинулся на {direction_name} (1 кл. / {distance_normalize} м).")
 
     return action_state
 
@@ -962,7 +1068,7 @@ def target_state(stdscr):
         player_screen.refresh()
         battle_screen.refresh()
 
-    options = [entity for entity in entities if entity != player["name"] and is_alive(entity)]
+    options = [entity for entity in entities if is_enemy(entity) and is_alive(entity) and is_visible_on_map(entity)]
     options.append("Назад...")
 
     if not options or options == ["Назад..."]:
@@ -1044,7 +1150,7 @@ def execute_attack_state(stdscr):
 
 def enemy_turn_state(stdscr):
     for enemy in entities:
-        if enemy != player["name"]:
+        if is_enemy(enemy):
             enemy_turn(enemy)
     update_enemies()
     if is_game_over():
