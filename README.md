@@ -50,8 +50,6 @@ python battle_state.py  # демо боевой системы
 - `python-dateutil` — работа с датами;
 - `windows-curses` — только для Windows (на Linux/macOS `curses` входит в стандартную библиотеку).
 
-Описание боевой системы и устройства проекта — в файле [project_context.md](project_context.md).
-
 ---
 
 ## English
