@@ -105,9 +105,13 @@ BODY_PART_NAMES = {
 # Направления шагового режима: (иконка + название, смещение по строкам/колонкам, подпись).
 MOVE_DIRECTIONS = [
     ("\u2191 Север",  -1, 0, "север"),
-    ("\u2193 Юг",      1, 0, "юг"),
-    ("\u2190 Запад",   0, -1, "запад"),
+    ("\u2196 Северо-восток", -1, 1, "северо-восток"),
     ("\u2192 Восток",  0, 1, "восток"),
+    ("\u2198 Юго-восток",  1, 1, "юго-восток"),
+    ("\u2193 Юг", 1, 0, "юг"),
+    ("\u2199 Юго-запад",  1, -1, "юго-запад"),
+    ("\u2190 Запад",   0, -1, "запад"),
+    ("\u2196 Северо-запад",   -1, -1, "северо-запад"),
 ]
 
 def distance_between(a_name, b_name):
@@ -962,20 +966,21 @@ def move_state(stdscr):
         battle_screen.refresh()
 
     while turn_points.walk_points > 0:
+        render()
+
+        # пропустка ниже _,_,_, это для стуктурры move_directions где помимо label идет r,c и name
         options = [label for label, _, _, _ in MOVE_DIRECTIONS]
         options.append("Закончить")
 
-        choice = create_menu(
-            control_screen,
-            f"Двигаться ({turn_points.walk_points} шаг.)",
-            options,
-            preview_move,
-        )
+        choice = create_menu(control_screen, f"Двигаться ({turn_points.walk_points} шаг.)", options, preview_move,)
 
         if choice == "Закончить":
             break
 
         # Находим смещение по выбранному направлению.
+        # # label - название с иконкой для списка, name - для логов
+        # r = row
+        # c = collon
         dr = dc = 0
         direction_name = ""
         for label, r, c, name in MOVE_DIRECTIONS:
@@ -994,6 +999,7 @@ def move_state(stdscr):
         player["y"] = new_col
         turn_points.walk_points -= 1
         add_log(f"Игрок двинулся на {direction_name} (1 кл. / {distance_normalize} м).")
+
 
     return action_state
 
